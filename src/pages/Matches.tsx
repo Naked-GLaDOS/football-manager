@@ -97,8 +97,9 @@ export default function Matches() {
     const needsData = isPast && !matchHasData(m);
     const ownGoals = m.events.filter((e) => e.type === 'GOAL' && e.forOwnTeam).length;
     const oppGoals = m.events.filter((e) => e.type === 'GOAL' && !e.forOwnTeam).length;
-    const hasGoalEvents = m.events.some((e) => e.type === 'GOAL');
     const result = ownGoals > oppGoals ? 'win' : ownGoals < oppGoals ? 'loss' : 'draw';
+    const displayLeft = m.isHome ? ownGoals : oppGoals;
+    const displayRight = m.isHome ? oppGoals : ownGoals;
     return (
       <div key={m.id} className="card interactive match-card" onClick={() => nav.open({ type: 'match', id: m.id })}>
         <div className="match-date">
@@ -110,9 +111,9 @@ export default function Matches() {
           <div className="match-meta">
             <span className="tag tag-static">{m.matchType}</span>
             <span className="tag tag-static">{t(m.isHome ? 'home' : 'away')}</span>
-            {hasGoalEvents && (
+            {isPast && !needsData && (
               <span className={`score-pill score-pill-${result}`}>
-                {ownGoals}–{oppGoals}
+                {displayLeft}–{displayRight}
               </span>
             )}
             {needsData && <span className="tag tag-warning">{t('missingData')}</span>}
